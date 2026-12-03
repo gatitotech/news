@@ -231,7 +231,7 @@
         }
         finish(event.data.user || null);
       };
-      const timer = setTimeout(() => finish(null), 7000);
+      const timer = setTimeout(() => finish(null), 2500);
       window.addEventListener('message', onMessage);
       frame.src = 'https://gatita.tech/session-bridge.html';
       document.body.append(frame);
@@ -1165,16 +1165,19 @@
     $('editionDate').dateTime = new Date().toISOString().slice(0, 10);
     bindEvents();
 
+    applyRouteFromLocation();
+
     apiFetch('/config')
       .then((cfg) => { state.config = { ...state.config, ...cfg }; })
       .catch(() => {});
 
-    await Promise.allSettled([
-      checkAccount(true),
-      loadTags()
-    ]);
+    loadTags();
 
-    applyRouteFromLocation();
+    checkAccount(true).then((user) => {
+      if (user && state.currentArticle) {
+        loadArticle(state.currentArticle.slug);
+      }
+    });
   }
 
   init();
