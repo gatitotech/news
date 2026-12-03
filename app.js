@@ -233,7 +233,7 @@
       };
       const timer = setTimeout(() => finish(null), 2500);
       window.addEventListener('message', onMessage);
-      frame.src = 'https://gatita.tech/session-bridge.html';
+      frame.src = 'https://gatita.tech/session-bridge.html?v=20261202news';
       document.body.append(frame);
     });
   }
