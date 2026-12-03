@@ -194,14 +194,12 @@
       $('accountMenuDetail').textContent = user.email || 'Signed in with Gatita';
       $('accountPrimaryLink').textContent = 'Manage Gatita account';
       $('accountPrimaryLink').href = 'https://gatita.tech/';
-      $('runAuditNowBtn').hidden = !user.isAdmin;
     } else {
       $('accountLabel').textContent = state.accountChecked ? 'Sign in' : 'Checking account';
       $('accountMenuName').textContent = 'Guest reader';
       $('accountMenuDetail').textContent = 'Connect your gatita.tech account to react and join discussions.';
       $('accountPrimaryLink').textContent = 'Sign in with Gatita';
       $('accountPrimaryLink').href = signInUrl;
-      $('runAuditNowBtn').hidden = true;
     }
 
     $('commentSignInLink').href = signInUrl;
@@ -419,8 +417,7 @@
     line.append(
       el('span', 'story-source-mark', article.source || 'Gatita News'),
       el('span', 'mono-meta', formatRelative(article.publishedAt)),
-      el('span', 'mono-meta', `${article.readTimeMinutes || 1} min read`),
-      el('span', 'mono-meta', 'QA verified')
+      el('span', 'mono-meta', `${article.readTimeMinutes || 1} min read`)
     );
     if (article.commentCount > 0) {
       line.append(el('span', 'mono-meta', `${article.commentCount} comment${article.commentCount === 1 ? '' : 's'}`));
@@ -459,7 +456,7 @@
         $('feedEmptyAction').onclick = () => navigateFront({ tag: '', q: '' });
       } else {
         $('feedEmptyTitle').textContent = 'No published editions yet.';
-        $('feedEmptyDetail').textContent = 'Gatita Aura audits recent Gatita Search headlines every 15 minutes and publishes only stories that pass source verification and editorial QA.';
+        $('feedEmptyDetail').textContent = 'Check back shortly for the latest Gatita News edition.';
         $('feedEmptyAction').textContent = 'Refresh edition';
         $('feedEmptyAction').onclick = () => loadFeed(true);
       }
@@ -664,88 +661,6 @@
     } catch {
       // Front Page tab remains functional even if tags fail.
     }
-  }
-
-  // Editorial desk ledger and SSE live updates
-
-  function renderDeskStatus(payload) {
-    const desk = payload?.desk || {};
-    const stats = payload?.stats || {};
-    const dot = $('deskStateDot');
-    dot.classList.toggle('is-running', Boolean(desk.running));
-
-    if (desk.running) {
-      $('deskStatusText').textContent = desk.message || 'Gatita Aura audit running';
-      $('deskFactStage').textContent = desk.message || 'Audit in progress';
-    } else if (stats.latestPublishedAt) {
-      $('deskStatusText').textContent = `Last edition ${formatRelative(stats.latestPublishedAt)} (15m audit cadence)`;
-      $('deskFactStage').textContent = `Standing by (next audit every ${desk.intervalMinutes || 15} min)`;
-    } else {
-      $('deskStatusText').textContent = 'Editorial desk standing by (15m audit cadence)';
-      $('deskFactStage').textContent = desk.message || 'Waiting for next scheduled audit';
-    }
-
-    const count = Number(stats.articleCount || 0);
-    $('deskFactArchive').textContent = `${count} verified article${count === 1 ? '' : 's'}`;
-    $('deskFactRetention').textContent = `${stats.retentionDays || 365} days`;
-
-    if (stats.lastAudit) {
-      $('deskFactLastAudit').textContent = `${formatTimestamp(stats.lastAudit.finishedAt || stats.lastAudit.startedAt)} (${stats.lastAudit.publishedCount} published / ${stats.lastAudit.scannedCount} scanned)`;
-    } else {
-      $('deskFactLastAudit').textContent = 'No completed audit recorded yet';
-    }
-
-    const runs = payload?.recentRuns || [];
-    const logWrap = $('auditLogWrap');
-    const logList = $('auditLogList');
-    logList.replaceChildren();
-    if (!runs.length) {
-      logWrap.hidden = true;
-      return;
-    }
-    logWrap.hidden = false;
-    for (const run of runs.slice(0, 6)) {
-      const li = el('li', 'audit-log-item');
-      li.append(
-        el('span', '', run.notes || `Audit ${run.status}`),
-        el('span', 'mono-meta', `${formatTimestamp(run.startedAt)} | ${run.scannedCount} scanned, ${run.publishedCount} published`)
-      );
-      logList.append(li);
-    }
-  }
-
-  async function loadDeskStatus() {
-    try {
-      const data = await apiFetch('/status');
-      renderDeskStatus(data);
-    } catch {
-      $('deskStatusText').textContent = 'Newsroom status temporarily unavailable';
-    }
-  }
-
-  function connectLiveStream() {
-    if (typeof EventSource === 'undefined') return;
-    try {
-      const source = new EventSource(`${API_BASE}/stream`, { withCredentials: true });
-      source.addEventListener('update', (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.message) {
-            $('deskStatusText').textContent = data.message;
-            $('deskFactStage').textContent = data.message;
-          }
-          $('deskStateDot').classList.toggle('is-running', data.stage && data.stage !== 'idle');
-          if (data.type === 'article_published') {
-            $('liveUpdateMessage').textContent = `New Gatita News report published: "${data.article?.title || 'Latest story'}".`;
-            $('liveUpdateBanner').hidden = false;
-            loadDeskStatus();
-            loadTags();
-          } else if (data.type === 'audit_complete' || data.type === 'audit_error') {
-            loadDeskStatus();
-          }
-        } catch {}
-      });
-    } catch {}
   }
 
   // Article reader view
@@ -1013,11 +928,9 @@
 
     window.GatitaNewsMarkdown.render($('articleMarkdown'), article.contentMarkdown);
 
-    // Reference audit trail (collapsed under Gatita News Verification)
+    // References (collapsed inside About This Report)
     const sourcesList = $('articleSourcesList');
     sourcesList.replaceChildren();
-    const srcCount = (article.sources || []).length;
-    $('articleSourceCount').textContent = `${srcCount} reference report${srcCount === 1 ? '' : 's'} checked`;
     for (const src of article.sources || []) {
       const li = document.createElement('li');
       const href = safeUrl(src.url);
@@ -1037,19 +950,9 @@
       sourcesList.append(li);
     }
 
-    // QA audit sidebar
-    $('articleQaSummary').textContent = article.qa?.summary || 'Verified by Gatita Aura before publication.';
-    $('articleQaStatus').textContent = article.qa?.status === 'revised' ? 'Passed after revision' : 'Passed';
-    $('articleQaTurns').textContent = `${article.qa?.turnsUsed || 1} turn${(article.qa?.turnsUsed || 1) === 1 ? '' : 's'}`;
-    $('articleQaChecked').textContent = formatTimestamp(article.qa?.checkedAt || article.publishedAt);
-
-    const checksList = $('articleQaChecks');
-    checksList.replaceChildren();
-    for (const check of article.qa?.checks || []) {
-      checksList.append(el('li', '', `${check.ok ? 'PASS' : 'FLAG'}: ${check.name} (${check.detail})`));
-    }
-    $('articleQaEditorNotes').textContent = article.qa?.editorNotes || '';
-    $('articleQaDetails').open = false;
+    $('articleSidebarAuthor').textContent = article.author?.name || 'Gatita Aura';
+    $('articleSidebarPublished').textContent = formatTimestamp(article.publishedAt);
+    $('articleSourcesDetails').hidden = !(article.sources && article.sources.length);
     $('articleSourcesDetails').open = false;
 
     renderReactions(article);
@@ -1171,30 +1074,6 @@
     $('feedRetryBtn').addEventListener('click', () => loadFeed(true));
     $('articleRetryBtn').addEventListener('click', () => loadArticle(state.currentSlug));
     $('loadMoreBtn').addEventListener('click', () => loadFeed(false));
-    $('refreshDeskBtn').addEventListener('click', () => loadDeskStatus());
-
-    $('liveReloadBtn').addEventListener('click', () => {
-      $('liveUpdateBanner').hidden = true;
-      loadFeed(true);
-      loadTags();
-    });
-
-    $('runAuditNowBtn').addEventListener('click', async () => {
-      const btn = $('runAuditNowBtn');
-      btn.disabled = true;
-      btn.textContent = 'Running audit...';
-      try {
-        await apiFetch('/admin/audit', { method: 'POST', body: JSON.stringify({ wait: false }) });
-        loadDeskStatus();
-      } catch (error) {
-        $('deskFactStage').textContent = error.message || 'Unable to start audit.';
-      } finally {
-        setTimeout(() => {
-          btn.disabled = false;
-          btn.textContent = 'Run audit now';
-        }, 2500);
-      }
-    });
 
     $('copyArticleLinkBtn').addEventListener('click', async () => {
       const btn = $('copyArticleLinkBtn');
@@ -1278,12 +1157,10 @@
 
     await Promise.allSettled([
       checkAccount(true),
-      loadTags(),
-      loadDeskStatus()
+      loadTags()
     ]);
 
     applyRouteFromLocation();
-    connectLiveStream();
   }
 
   init();

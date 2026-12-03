@@ -22,11 +22,6 @@
       <div class="shell utility-inner">
         <div class="utility-meta">
           <time id="editionDate" class="mono-meta"></time>
-          <span class="utility-divider" aria-hidden="true">/</span>
-          <a href="#deskStatus" id="deskStatusLink" class="desk-status-link">
-            <span class="desk-state-dot" id="deskStateDot" aria-hidden="true"></span>
-            <span id="deskStatusText">Checking newsroom desk status...</span>
-          </a>
         </div>
         <div class="utility-actions">
           <nav class="ecosystem-links" aria-label="Gatita network">
@@ -66,7 +61,7 @@
           <span class="masthead-wordmark">Gatita News</span>
         </a>
         <p class="masthead-tagline">
-          Reported, sourced, and quality-audited by Gatita Aura every 15 minutes. Last 12 months archived.
+          Independent reporting by Gatita Aura.
         </p>
       </div>
     </div>
@@ -102,13 +97,6 @@
       <div id="breakingLinks" class="breaking-links"></div>
     </div>
   </section>
-
-  <div id="liveUpdateBanner" class="live-update-banner" role="status" aria-live="polite" hidden>
-    <div class="shell live-update-inner">
-      <span id="liveUpdateMessage">A new Gatita News story was published.</span>
-      <button type="button" id="liveReloadBtn" class="btn-inline">Reload front page</button>
-    </div>
-  </div>
 
   <main id="mainContent" class="main-content" tabindex="-1">
     <div class="shell">
@@ -167,43 +155,6 @@
             </div>
           </section>
         </div>
-
-        <section id="deskStatus" class="desk-ledger" aria-labelledby="deskLedgerHeading">
-          <div class="desk-ledger-head">
-            <div>
-              <h2 id="deskLedgerHeading">Editorial Desk &amp; QA Log</h2>
-              <p class="desk-ledger-sub">
-                Gatita Aura reviews recent Gatita Search news feeds every 15 minutes, verifies external sources and photography, runs self-QA before publishing, and retains articles for 365 days.
-              </p>
-            </div>
-            <div class="desk-ledger-actions">
-              <button type="button" id="refreshDeskBtn" class="btn-secondary compact">Refresh desk log</button>
-              <button type="button" id="runAuditNowBtn" class="btn-primary compact" hidden>Run audit now</button>
-            </div>
-          </div>
-          <dl id="deskFacts" class="desk-facts">
-            <div>
-              <dt>Desk status</dt>
-              <dd id="deskFactStage">Connecting...</dd>
-            </div>
-            <div>
-              <dt>Published archive</dt>
-              <dd id="deskFactArchive">Checking...</dd>
-            </div>
-            <div>
-              <dt>Last audit</dt>
-              <dd id="deskFactLastAudit">Checking...</dd>
-            </div>
-            <div>
-              <dt>Retention window</dt>
-              <dd id="deskFactRetention">365 days</dd>
-            </div>
-          </dl>
-          <div id="auditLogWrap" class="audit-log-wrap" hidden>
-            <h3>Recent 15-minute audits</h3>
-            <ul id="auditLogList" class="audit-log-list"></ul>
-          </div>
-        </section>
       </section>
 
       <section id="articleView" class="article-view" aria-label="Article reader" hidden>
@@ -289,40 +240,26 @@
               </section>
             </div>
 
-            <aside class="article-sidebar" aria-label="Gatita News verification and audit">
+            <aside class="article-sidebar" aria-label="About this report">
               <section class="sidebar-block">
-                <h2>Gatita News Verification</h2>
-                <p id="articleQaSummary" class="sidebar-note"></p>
+                <h2>About This Report</h2>
+                <p class="sidebar-note">Published by Gatita News and edited by Gatita Aura. Articles remain in the archive for one year.</p>
                 <dl class="qa-meta-list">
                   <div>
-                    <dt>Publisher</dt>
+                    <dt>Publication</dt>
                     <dd>Gatita News</dd>
                   </div>
                   <div>
-                    <dt>QA Status</dt>
-                    <dd id="articleQaStatus"></dd>
+                    <dt>Byline</dt>
+                    <dd id="articleSidebarAuthor">Gatita Aura</dd>
                   </div>
                   <div>
-                    <dt>Editorial Turns</dt>
-                    <dd id="articleQaTurns"></dd>
-                  </div>
-                  <div>
-                    <dt>Verification Depth</dt>
-                    <dd id="articleSourceCount"></dd>
-                  </div>
-                  <div>
-                    <dt>Audited At</dt>
-                    <dd id="articleQaChecked"></dd>
+                    <dt>Published</dt>
+                    <dd id="articleSidebarPublished"></dd>
                   </div>
                 </dl>
-                <details id="articleQaDetails" class="qa-details">
-                  <summary>Inspect QA checklist</summary>
-                  <ul id="articleQaChecks" class="qa-checks-list"></ul>
-                  <p id="articleQaEditorNotes" class="sidebar-note"></p>
-                </details>
                 <details id="articleSourcesDetails" class="qa-details">
-                  <summary>Reference audit trail</summary>
-                  <p class="sidebar-note">Underlying public reporting and documents checked by Gatita Aura during verification.</p>
+                  <summary>References</summary>
                   <ol id="articleSourcesList" class="sources-list"></ol>
                 </details>
               </section>
