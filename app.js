@@ -405,6 +405,20 @@
   }
 
   const RIVAL_NEWS_CREDIT_RE = /\b(?:bbc|guardian|npr|al\s*jazeera|le\s*monde|reuters|associated\s*press|ap\s*news|getty|shutterstock|alamy|afp|cnn|new\s*york\s*times|washington\s*post|bloomberg|financial\s*times)\b/i;
+  const BLOCKED_PHOTO_HOST_RE = /(?:^|\.)(?:bbci\.co\.uk|bbc\.co\.uk|bbc\.com|guim\.co\.uk|theguardian\.com|npr\.org|brightspotcdn\.com|aljazeera\.com|aljazeera\.net|lemonde\.fr|reuters\.com|apnews\.com|gettyimages\.com|shutterstock\.com|alamy\.com|istockphoto\.com)$/i;
+
+  function safePhotoUrl(value) {
+    const href = safeUrl(value);
+    if (!href) return null;
+    try {
+      const parsed = new URL(href);
+      if (BLOCKED_PHOTO_HOST_RE.test(parsed.hostname)) return null;
+      if (/(?:branded_news|branded_sport|watermark)/i.test(parsed.href)) return null;
+      return href;
+    } catch {
+      return null;
+    }
+  }
 
   function cleanPhotoCredit(credit) {
     const text = String(credit || '').trim();
@@ -471,7 +485,7 @@
     const leadWrap = $('leadStory');
     leadWrap.replaceChildren();
 
-    const heroUrl = safeUrl(lead.heroImage?.url);
+    const heroUrl = safePhotoUrl(lead.heroImage?.url);
     leadWrap.classList.toggle('is-typographic', !heroUrl);
     if (heroUrl) {
       const fig = el('figure', 'lead-media');
@@ -541,7 +555,7 @@
     $('secondarySection').hidden = !secondary.length;
     for (const story of secondary) {
       const col = el('article', 'secondary-col');
-      const thumbUrl = safeUrl(story.heroImage?.url);
+      const thumbUrl = safePhotoUrl(story.heroImage?.url);
       if (thumbUrl) {
         const img = document.createElement('img');
         img.className = 'secondary-thumb';
@@ -896,7 +910,7 @@
     $('articlePublished').dateTime = article.publishedAt;
     $('articleReadTime').textContent = `${article.readTimeMinutes || 1} min read`;
 
-    const heroUrl = safeUrl(article.heroImage?.url);
+    const heroUrl = safePhotoUrl(article.heroImage?.url);
     if (heroUrl) {
       $('articleHeroFigure').hidden = false;
       $('articleHeroImg').src = heroUrl;
