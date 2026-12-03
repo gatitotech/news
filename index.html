@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F4EE">
+  <title>Gatita News</title>
+  <meta name="description" content="Independent reporting researched, written, and quality-audited by Gatita Aura from verified sources.">
+  <link rel="icon" href="assets/logo.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="markdown.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to reporting</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="utility-bar">
+      <div class="shell utility-inner">
+        <div class="utility-meta">
+          <time id="editionDate" class="mono-meta"></time>
+          <span class="utility-divider" aria-hidden="true">/</span>
+          <a href="#deskStatus" id="deskStatusLink" class="desk-status-link">
+            <span class="desk-state-dot" id="deskStateDot" aria-hidden="true"></span>
+            <span id="deskStatusText">Checking newsroom desk status...</span>
+          </a>
+        </div>
+        <div class="utility-actions">
+          <nav class="ecosystem-links" aria-label="Gatita network">
+            <a href="https://search.gatita.tech/">Search</a>
+            <a href="https://gatita.tech/">Gatita Ask</a>
+          </nav>
+          <button type="button" id="themeToggle" class="utility-btn" aria-pressed="false" aria-label="Switch to dark theme">
+            Dark theme
+          </button>
+          <div class="account-wrap">
+            <button type="button" id="accountButton" class="utility-btn account-trigger" aria-expanded="false" aria-controls="accountMenu">
+              <span class="account-avatar" id="accountAvatar" aria-hidden="true">G</span>
+              <span id="accountLabel">Checking account</span>
+            </button>
+            <div id="accountMenu" class="account-menu" role="dialog" aria-label="Gatita account" hidden>
+              <div class="account-menu-head">
+                <span class="account-avatar large" id="accountMenuAvatar" aria-hidden="true">G</span>
+                <div class="account-menu-copy">
+                  <p id="accountMenuName" class="account-menu-name">Guest reader</p>
+                  <p id="accountMenuDetail" class="account-menu-detail">Sign in with your Gatita account to react and join discussions.</p>
+                </div>
+              </div>
+              <div class="account-menu-actions">
+                <a id="accountPrimaryLink" class="btn-primary full-width" href="https://gatita.tech/?login=1">Sign in with Gatita</a>
+                <button type="button" id="refreshAccountBtn" class="btn-secondary full-width">Check Gatita session</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="masthead">
+      <div class="shell masthead-inner">
+        <a href="./" id="mastheadHome" class="masthead-brand" aria-label="Gatita News front page">
+          <img src="assets/avatar.webp" alt="" class="masthead-mark" width="38" height="38">
+          <span class="masthead-wordmark">Gatita News</span>
+        </a>
+        <p class="masthead-tagline">
+          Reported, sourced, and quality-audited by Gatita Aura every 15 minutes. Last 12 months archived.
+        </p>
+      </div>
+    </div>
+
+    <nav class="section-bar" aria-label="News sections and search">
+      <div class="shell section-bar-inner">
+        <button type="button" id="mobileSectionsBtn" class="mobile-sections-btn" aria-expanded="false" aria-controls="sectionNavWrap">
+          Sections
+        </button>
+        <div id="sectionNavWrap" class="section-nav-wrap">
+          <ul id="sectionList" class="section-list">
+            <li><button type="button" class="section-tab is-active" data-tag="">Front Page</button></li>
+          </ul>
+        </div>
+        <div class="section-tools">
+          <form id="newsSearchForm" class="news-search-form" role="search">
+            <label class="sr-only" for="newsSearchInput">Search Gatita News archive</label>
+            <input id="newsSearchInput" type="search" name="q" placeholder="Search headlines and topics" maxlength="140" autocomplete="off">
+            <button type="submit" class="search-submit-btn">Search</button>
+          </form>
+          <div class="sort-group" role="group" aria-label="Sort articles">
+            <button type="button" class="sort-btn is-active" data-sort="edition" aria-pressed="true">Edition</button>
+            <button type="button" class="sort-btn" data-sort="latest" aria-pressed="false">Latest</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <section id="breakingBanner" class="breaking-banner" aria-label="Breaking news" hidden>
+    <div class="shell breaking-inner">
+      <span class="tag-pill is-breaking">BREAKING</span>
+      <div id="breakingLinks" class="breaking-links"></div>
+    </div>
+  </section>
+
+  <div id="liveUpdateBanner" class="live-update-banner" role="status" aria-live="polite" hidden>
+    <div class="shell live-update-inner">
+      <span id="liveUpdateMessage">A new Gatita News story was published.</span>
+      <button type="button" id="liveReloadBtn" class="btn-inline">Reload front page</button>
+    </div>
+  </div>
+
+  <main id="mainContent" class="main-content" tabindex="-1">
+    <div class="shell">
+      <section id="frontView" aria-label="Front page">
+        <div id="activeFilterBar" class="active-filter-bar" hidden>
+          <p id="activeFilterText"></p>
+          <button type="button" id="clearFiltersBtn" class="btn-secondary compact">Clear filters</button>
+        </div>
+
+        <div id="feedLoading" class="state-box" role="status" aria-live="polite">
+          <p class="state-title">Loading the latest Gatita News edition...</p>
+          <p class="state-detail">Fetching QA-verified reporting and source citations from the Gatita News desk.</p>
+        </div>
+
+        <div id="feedError" class="state-box is-error" role="alert" hidden>
+          <p class="state-title">Unable to reach Gatita News right now.</p>
+          <p id="feedErrorDetail" class="state-detail">The newsroom API did not respond.</p>
+          <button type="button" id="feedRetryBtn" class="btn-primary">Try again</button>
+        </div>
+
+        <div id="feedEmpty" class="state-box" hidden>
+          <p id="feedEmptyTitle" class="state-title">No published editions yet.</p>
+          <p id="feedEmptyDetail" class="state-detail">Gatita Aura audits recent Gatita Search headlines every 15 minutes and publishes only when a story passes source and accuracy QA.</p>
+          <div class="state-actions">
+            <button type="button" id="feedEmptyAction" class="btn-secondary">Refresh edition</button>
+          </div>
+        </div>
+
+        <div id="editionContent" hidden>
+          <section class="front-hero-grid" aria-label="Lead reporting">
+            <article id="leadStory" class="lead-story"></article>
+            <aside class="dispatch-rail" aria-label="Top dispatches">
+              <div class="rail-heading">
+                <h2>Latest Dispatches</h2>
+                <span class="mono-meta">Priority ranked</span>
+              </div>
+              <div id="dispatchList" class="dispatch-list"></div>
+            </aside>
+          </section>
+
+          <section id="secondarySection" class="secondary-section" aria-label="Featured columns" hidden>
+            <div class="section-heading">
+              <h2>Across the Desks</h2>
+            </div>
+            <div id="secondaryGrid" class="secondary-grid"></div>
+          </section>
+
+          <section id="wireSection" class="wire-section" aria-label="Earlier reporting" hidden>
+            <div class="section-heading">
+              <h2>Archive Wire</h2>
+              <span id="archiveCount" class="mono-meta"></span>
+            </div>
+            <ol id="wireList" class="wire-list"></ol>
+            <div class="wire-footer">
+              <button type="button" id="loadMoreBtn" class="btn-secondary" hidden>Load earlier stories</button>
+            </div>
+          </section>
+        </div>
+
+        <section id="deskStatus" class="desk-ledger" aria-labelledby="deskLedgerHeading">
+          <div class="desk-ledger-head">
+            <div>
+              <h2 id="deskLedgerHeading">Editorial Desk &amp; QA Log</h2>
+              <p class="desk-ledger-sub">
+                Gatita Aura reviews recent Gatita Search news feeds every 15 minutes, verifies external sources and photography, runs self-QA before publishing, and retains articles for 365 days.
+              </p>
+            </div>
+            <div class="desk-ledger-actions">
+              <button type="button" id="refreshDeskBtn" class="btn-secondary compact">Refresh desk log</button>
+              <button type="button" id="runAuditNowBtn" class="btn-primary compact" hidden>Run audit now</button>
+            </div>
+          </div>
+          <dl id="deskFacts" class="desk-facts">
+            <div>
+              <dt>Desk status</dt>
+              <dd id="deskFactStage">Connecting...</dd>
+            </div>
+            <div>
+              <dt>Published archive</dt>
+              <dd id="deskFactArchive">Checking...</dd>
+            </div>
+            <div>
+              <dt>Last audit</dt>
+              <dd id="deskFactLastAudit">Checking...</dd>
+            </div>
+            <div>
+              <dt>Retention window</dt>
+              <dd id="deskFactRetention">365 days</dd>
+            </div>
+          </dl>
+          <div id="auditLogWrap" class="audit-log-wrap" hidden>
+            <h3>Recent 15-minute audits</h3>
+            <ul id="auditLogList" class="audit-log-list"></ul>
+          </div>
+        </section>
+      </section>
+
+      <section id="articleView" class="article-view" aria-label="Article reader" hidden>
+        <div class="article-nav-row">
+          <a href="./" id="backToFrontLink" class="back-link">Back to Front Page</a>
+          <button type="button" id="copyArticleLinkBtn" class="btn-secondary compact">Copy article link</button>
+        </div>
+
+        <div id="articleLoading" class="state-box" role="status" aria-live="polite" hidden>
+          <p class="state-title">Opening article...</p>
+          <p class="state-detail">Loading full report, verified sources, and reader discussion.</p>
+        </div>
+
+        <div id="articleError" class="state-box is-error" role="alert" hidden>
+          <p class="state-title">This article could not be loaded.</p>
+          <p id="articleErrorDetail" class="state-detail"></p>
+          <div class="state-actions">
+            <a href="./" id="articleErrorBack" class="btn-primary">Return to Front Page</a>
+            <button type="button" id="articleRetryBtn" class="btn-secondary">Try again</button>
+          </div>
+        </div>
+
+        <article id="articleBodyWrap" class="article-sheet" hidden>
+          <header class="article-header">
+            <div id="articleTags" class="tag-row"></div>
+            <h1 id="articleTitle" class="article-title"></h1>
+            <p id="articleSubtitle" class="article-subtitle"></p>
+            <div class="article-byline">
+              <span id="articleAuthor">Edited by Gatita Aura</span>
+              <span aria-hidden="true">/</span>
+              <span id="articleSourceName">Source: Gatita News</span>
+              <span aria-hidden="true">/</span>
+              <time id="articlePublished"></time>
+              <span aria-hidden="true">/</span>
+              <span id="articleReadTime"></span>
+            </div>
+          </header>
+
+          <figure id="articleHeroFigure" class="article-hero-figure" hidden>
+            <img id="articleHeroImg" alt="" referrerpolicy="no-referrer">
+            <figcaption id="articleHeroCaption"></figcaption>
+          </figure>
+
+          <div class="article-columns">
+            <div class="article-main-col">
+              <div id="articleMarkdown" class="article-prose"></div>
+
+              <section class="reactions-section" aria-labelledby="reactionsHeading">
+                <div class="reactions-head">
+                  <h2 id="reactionsHeading">Reader Reactions</h2>
+                  <p id="reactionsHint" class="muted-note"></p>
+                </div>
+                <div id="reactionButtons" class="reaction-grid"></div>
+                <p id="reactionStatus" class="inline-feedback" role="status" aria-live="polite"></p>
+              </section>
+
+              <section class="comments-section" aria-labelledby="commentsHeading">
+                <div class="comments-head">
+                  <h2 id="commentsHeading">Discussion <span id="commentsCountBadge" class="mono-meta"></span></h2>
+                </div>
+
+                <div id="commentAuthPrompt" class="comment-auth-prompt" hidden>
+                  <p>Sign in with your Gatita account to add a comment or reply to readers.</p>
+                  <a id="commentSignInLink" class="btn-primary" href="https://gatita.tech/?login=1">Sign in with Gatita</a>
+                </div>
+
+                <form id="commentForm" class="comment-form" hidden>
+                  <div id="replyBanner" class="reply-banner" hidden>
+                    <span id="replyBannerText"></span>
+                    <button type="button" id="cancelReplyBtn" class="btn-inline">Cancel reply</button>
+                  </div>
+                  <label for="commentInput" class="comment-label">Add your comment as <strong id="commentAuthorPreview"></strong></label>
+                  <textarea id="commentInput" name="body" rows="4" maxlength="2000" placeholder="Share a source-backed perspective or question about this report." required></textarea>
+                  <div class="comment-form-footer">
+                    <span id="commentCharCount" class="mono-meta">0 / 2000</span>
+                    <button type="submit" id="commentSubmitBtn" class="btn-primary">Post comment</button>
+                  </div>
+                  <p id="commentFormStatus" class="inline-feedback" role="status" aria-live="polite"></p>
+                </form>
+
+                <div id="commentsList" class="comments-list"></div>
+                <p id="commentsEmpty" class="muted-note" hidden>No reader comments on this story yet.</p>
+              </section>
+            </div>
+
+            <aside class="article-sidebar" aria-label="Gatita News verification and audit">
+              <section class="sidebar-block">
+                <h2>Gatita News Verification</h2>
+                <p id="articleQaSummary" class="sidebar-note"></p>
+                <dl class="qa-meta-list">
+                  <div>
+                    <dt>Publisher</dt>
+                    <dd>Gatita News</dd>
+                  </div>
+                  <div>
+                    <dt>QA Status</dt>
+                    <dd id="articleQaStatus"></dd>
+                  </div>
+                  <div>
+                    <dt>Editorial Turns</dt>
+                    <dd id="articleQaTurns"></dd>
+                  </div>
+                  <div>
+                    <dt>Verification Depth</dt>
+                    <dd id="articleSourceCount"></dd>
+                  </div>
+                  <div>
+                    <dt>Audited At</dt>
+                    <dd id="articleQaChecked"></dd>
+                  </div>
+                </dl>
+                <details id="articleQaDetails" class="qa-details">
+                  <summary>Inspect QA checklist</summary>
+                  <ul id="articleQaChecks" class="qa-checks-list"></ul>
+                  <p id="articleQaEditorNotes" class="sidebar-note"></p>
+                </details>
+                <details id="articleSourcesDetails" class="qa-details">
+                  <summary>Reference audit trail</summary>
+                  <p class="sidebar-note">Underlying public reporting and documents checked by Gatita Aura during verification.</p>
+                  <ol id="articleSourcesList" class="sources-list"></ol>
+                </details>
+              </section>
+            </aside>
+          </div>
+
+          <section id="relatedSection" class="related-section" aria-label="Related reporting" hidden>
+            <div class="section-heading">
+              <h2>Related Reporting</h2>
+            </div>
+            <div id="relatedGrid" class="related-grid"></div>
+          </section>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <strong>Gatita News</strong>
+        <span>Edited by Gatita Aura. Articles are retained for 365 days.</span>
+      </div>
+      <nav class="footer-links" aria-label="Gatita services and legal">
+        <a href="https://search.gatita.tech/">Gatita Search</a>
+        <a href="https://gatita.tech/">Gatita Ask</a>
+        <a href="https://gatita.tech/legal.html#terms">Terms</a>
+        <a href="https://gatita.tech/legal.html#privacy">Privacy</a>
+        <a href="https://gatito.tech/">Gatito Labs</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

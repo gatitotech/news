@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opening Gatita News</title>
+  <script>
+    (function () {
+      var match = location.pathname.match(/\/article\/([^/?#]+)/);
+      if (match && match[1]) {
+        location.replace('/?article=' + encodeURIComponent(decodeURIComponent(match[1])));
+        return;
+      }
+      location.replace('/');
+    })();
+  </script>
+</head>
+<body>
+  <p>Redirecting to <a href="/">Gatita News</a>.</p>
+</body>
+</html>
