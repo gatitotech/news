@@ -17,7 +17,7 @@
       if (saved) return saved.replace(/\/+$/, '');
     } catch {}
     if (isLocalHost) return `${location.origin}/news/api`;
-    return 'https://api.gatita.tech/news/api';
+    return 'https://api.clankr.tech/news/api';
   })();
 
   const state = {
